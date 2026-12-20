@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *mx* (truename "./"))
 (defun mx (path) (merge-pathnames path *mx*))
 (defun m-lines (path) (uiop:read-file-lines (mx path)))

@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun c-tag (plan reverse) (format nil "~a-~d" (x-id plan) (if reverse 1 0)))
 (defun c-meta (id field) (parse-integer (nth field (gethash id *c-metadata*))))
 (defun c-reversed (id) (= (c-meta id 2) 1))
@@ -14,7 +13,6 @@
  (loop for k below width sum (ash (aref bytes (+ at k)) (* 8 k))))
 (defun x-set (bytes at width value)
  (dotimes (k width) (setf (aref bytes (+ at k)) (ldb (byte 8 (* k 8)) value))))
-(in-package :cl-user)
 ;; Compile the observed store equations. The backend has no record vocabulary.
 (defun c-emit (plan reversed)
  (let* ((tag (c-tag plan reversed))

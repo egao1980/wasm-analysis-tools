@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *x-data* nil)
 (defun x-collect ()
  (setf *x-data* nil *x-calls* 0)

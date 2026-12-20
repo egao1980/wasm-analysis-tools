@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defparameter *builds* '("apple0" "apple2" "applez" "llvm0" "llvm2" "llvmz" "zigfast" "zigsmall"))
 (defun we-prepare ()
  (we-scan)

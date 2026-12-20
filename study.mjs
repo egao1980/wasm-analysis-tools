@@ -24,11 +24,7 @@ export function materialize(manifest,dir){
   const target=under(dir,dest);
   fs.mkdirSync(path.dirname(target),{recursive:true});
   const input=source.startsWith('@')?under(root,source.slice(1)):under(base,source);
-  let data=fs.readFileSync(input);
-  if(source.endsWith('.in.md')){
-   data=Buffer.from(data.toString().replace(/@@include\(([^)]+)\)@@/g,(_,name)=>
-     fs.readFileSync(under(root,name),'utf8').split('\n').slice(1,-1).join('\n')));
-  }
+  const data=fs.readFileSync(input);
   assert.equal(digest(data),sha,dest+' source differs');
   fs.writeFileSync(target,data,{flag:'wx'});
  }
@@ -38,7 +34,7 @@ const quote=s=>JSON.stringify(s);
 function subcommand(args,cwd){
  return '(uiop:run-program (list '+args.map(quote).join(' ')+') :directory (truename '+quote(cwd+'/')+') :output t :error-output t)';
 }
-// Use a single fresh CL-USER image for a transcript chain. Some generations
+// Use one SBCL process per driver chain. Some generations
 // learn from earlier stages in that image and interleave V8 probes.
 export function transcript(stages,dir){
  const src=['(require :asdf)','(in-package :cl-user)'];

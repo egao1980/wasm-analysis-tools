@@ -2,6 +2,31 @@
 
 Extract and compare Wasm routines, infer layouts from memory observations, synthesize adapters and test substitutions. The [pipeline catalog](pipelines/README.md) covers extraction through active synthesis. Data, recorded measurements and runnable [study manifests](https://github.com/egao1980/wasm-executable-memory/tree/main/studies) live in the experiments repository.
 
+## Use the Common Lisp APIs
+
+The [standalone example](standalone.lisp) constructs a five-function Wasm module in memory, finds a shared helper, excludes the function that reads memory and its caller, and specializes an expression. It runs with just the toolkit and Lisp dependencies.
+
+```sh
+cl-repo run -- sbcl --no-userinit --no-sysinit --script standalone.lisp
+cl-repo test wasm-analysis-tools
+```
+
+```text
+Shared functions (0)
+State-free candidates (0 1 2)
+Specialized value 17
+```
+
+Load `(asdf:load-system "wasm-analysis-tools")` for extraction through synthesis. Load `(asdf:load-system "wasm-analysis-tools/compiled")` for all 27 packages, including embedding retrieval and ABI discovery. See the [package index](api/README.md) for entry points, state and inputs.
+
+```lisp
+(let ((module (stack-wasm:validate-module (stack-wasm:read-wasm #p"input.wasm"))))
+  (values (wasm-analysis.extraction:common-helpers module)
+          (wasm-analysis.resize:closed-functions module)))
+```
+
+Use these two functions for simple modules without imports. The first tracks direct calls reachable from multiple exports. The second detects recognized state operations and propagates them along direct calls. Treat the results as candidates. Indirect dispatch, traps and the full set of Wasm effects require further checks.
+
 ## Reuse the analysis primitives
 
 Load `(asdf:load-system "wasm-pair-check/analysis")` for the Common Lisp operations. The following samples describe a length field and a pointer that moves two bytes per element.

@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun x-try (app n wire cell value)
  (destructuring-bind (at width) cell
   (let ((orig (x-get wire at width)))

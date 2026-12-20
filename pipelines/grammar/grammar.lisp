@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; Learn typed path productions from complete local observations only.
 ;; Neither the scoring key nor the checked replicas take part.
 (defun g-context (arity plan)

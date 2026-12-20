@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun m-run (&rest args)
  (uiop:run-program args :directory *mx* :output :string :error-output :interactive))
 (defun m-build (build)

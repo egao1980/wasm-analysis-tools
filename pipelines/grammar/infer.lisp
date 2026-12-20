@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *g-probes* 0)
 (defvar *g-base* (make-array 1024 :element-type '(unsigned-byte 8) :initial-element 0))
 (defun g-u (v offset size)

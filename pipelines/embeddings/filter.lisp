@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun we-filter ()
  (let* ((bad (loop for s in (uiop:read-file-lines (we-path "build/bad.log"))
                    when (cl-ppcre:scan "^f\\d+:.*error:" s)

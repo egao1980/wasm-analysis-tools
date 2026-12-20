@@ -1,5 +1,3 @@
-(in-package :cl-user)
-
 (defvar *bow-cache*)
 
 (defvar *bags*)

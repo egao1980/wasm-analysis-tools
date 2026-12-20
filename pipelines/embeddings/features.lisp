@@ -1,5 +1,3 @@
-(in-package :cl-user)
-
 (defvar *typed* nil)
 (defparameter *probes*
  (append (loop for x in '(0 1 -1 2 3 7 9 10 15 16 31 32 47 48 57 58 64 65 90 97 102 122 127 128 255 256 1024 32767 65536 -256 -2147483648 2147483647)

@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; Metering layer. Always preserve the original load. No static information
 ;; about the instruction stream or its locations is passed to the learner.
 (defun x-app (mod)

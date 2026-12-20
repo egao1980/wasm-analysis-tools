@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun we-client (url env-file)
  (let* ((prefix "UNSLOTH_API_KEY=")
         (key (with-open-file (in env-file)

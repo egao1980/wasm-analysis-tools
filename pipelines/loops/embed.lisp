@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun m-read (file)
  (let ((*read-eval* nil)) (with-open-file (s (mx file)) (loop for r = (read s nil) while r collect r))))
 (defun m-code (build) (m-read (format nil "build/~a.code" build)))

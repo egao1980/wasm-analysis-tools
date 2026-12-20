@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun a-filter (q pool k)
  (let ((expected (a-test q k)))
   (assert expected)
@@ -59,7 +58,6 @@
          (incf audit) (setf h (xm-filter q h k))))
      (list first (car h) prior survivors (nreverse asked) audit)))))
 
-(in-package :cl-user)
 (defun a-key ()
  (let ((map (make-hash-table :test #'equal)))
   (dolist (row (cdr (m-lines "scoring/key.csv")))

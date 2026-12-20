@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun we-num (s)
  (let ((*read-eval* nil) (*read-default-float-format* 'double-float))
   (let ((v (read-from-string s))) (assert (realp v)) v)))

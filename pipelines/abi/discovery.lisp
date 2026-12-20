@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; The search space depends only on the public Wasm signature.
 (defun a-perm (s)
  (if (zerop (length s)) '("")

@@ -1,25 +1,3 @@
-(in-package :cl-user)
-(defun r-stress-generate ()
- (with-open-file (s (mx "stress-key.csv") :direction :output :if-exists :supersede)
-  (write-line "bank,index,opaque,convention,layout" s)
-  (loop for b in *variants* for v from 0
-   for mod = (stack-wasm:read-wasm (asdf-wasm:module-bytes "loop-assets" b) :names nil :comments nil)
-   do
-    (dotimes (i 14)
-     (let* ((j (+ i (* v 14)))
-            (id (stack-wasm:idx-value (stack-wasm:export-index
-             (find (mf j) (stack-wasm:module-exports mod) :key #'stack-wasm:export-name :test #'equal)))))
-      (loop for group in '(repeat gap double) for k from 0
-        for label = (format nil "s~3,'0d" (mod (+ 17 (* 43 (+ j (* k 84)))) 252))
-        for path = (if (eq group 'repeat) '(v a m u v) '(v a m u))
-        for plan = (r-layout path (* 7919 (+ 61 j (* 279 k))))
-        do
-         (case group
-          (gap (setf (second (assoc 'a plan)) 20))
-          (double (setf (second (assoc 'v plan)) 20)))
-         (r-extract mod id (mx (format nil "stress/~a.wasm" label)) plan)
-         (r-emit plan "extra-controls" label)
-         (format s "~a,~d,~a,~(~a~),~a~%" b j label group (r-tag plan))))))))
 (defun r-deep (known)
  ;; Close observed transitions for one more level, allowing one repeated kind.
  ;; Exclude paths unable to fit the worst-case wire into the reserved region.

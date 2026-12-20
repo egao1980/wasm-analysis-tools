@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun g-lower (h)
  ;; Prefix sharing gives each inferred record its own scratch area.
  (let* ((plan (second h)) (args (make-list (g-arity plan) :initial-element 0))

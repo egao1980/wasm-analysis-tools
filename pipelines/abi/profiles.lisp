@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *a-bank*)
 (defvar *a-queries*)
 (defun a-profile ()

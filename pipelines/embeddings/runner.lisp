@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun we-replay (&optional live)
  (setf *we-dir* (truename "./"))
  (ensure-directories-exist (we-path "vectors/"))

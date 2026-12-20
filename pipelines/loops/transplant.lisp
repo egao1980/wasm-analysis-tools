@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun m-bodies (build bytes)
  (let* ((sizes (make-hash-table)) (bodies (make-hash-table))
         (info (m-run "wasm-objdump" "-dx" (format nil "build/~a.wasm" build))))

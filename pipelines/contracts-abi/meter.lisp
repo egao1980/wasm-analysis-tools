@@ -1,7 +1,3 @@
-(in-package :cl-user)
-(unless (find-package :wasm-analysis)
-  (load (merge-pathnames "analysis.lisp" *load-truename*)))
-
 ;; The observer appends (effective address, signed width) events for scalar
 ;; loads and stores. No opcodes, addresses in the code or tags reach inference.
 (defun c-meter (m) (wasm-analysis:meter-module m))
