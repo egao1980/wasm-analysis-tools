@@ -1,0 +1,17 @@
+(in-package :cl-user)
+(defun we-filter ()
+ (let* ((bad (loop for s in (uiop:read-file-lines (we-path "build/bad.log"))
+                   when (cl-ppcre:scan "^f\\d+:.*error:" s)
+                    collect (parse-integer s :start 1 :junk-allowed t)))
+        (valid (loop for row in (we-read-forms "build/candidates.sexp")
+                 for (k lib file name n type args body) = row
+                 unless (or (member k bad)
+                            (cl-ppcre:scan "(?:64|long)" (concatenate 'string type args))
+                            (cl-ppcre:scan "(?i)(hash|fmix|rand|rotl|cipher|prng|crypt|md5|sha[0-9])" name)
+                            (cl-ppcre:scan "^[^;]*return\\s+[-\\d]+\\s*;\\s*$" body))
+                 collect row)))
+  (we-emit-c valid "build/clean.c")
+  (with-open-file (s (we-path "build/ids.tsv") :direction :output :if-exists :supersede)
+   (loop for (k lib file name n) in valid do
+    (format s "f~d~c~a~c~a~c~a~c~d~%" k #\Tab lib #\Tab file #\Tab name #\Tab n)))
+  (list (length valid) (length (remove-duplicates valid :key #'second :test #'equal)))))

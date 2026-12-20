@@ -1,0 +1,25 @@
+```lisp
+(defun mod-fields (m) (cdar (stack-wasm:wat-forms m :style :flat)))
+(defun head-type (f what) (loop for x in f when (and (consp x) (eq (car x) what)) collect (second x)))
+(defun index-bank ()
+ (clrhash *bank-index*) (clrhash *bank-whole*)
+ (loop for name in (reverse *memory-list*)
+       for m = (stack-wasm:validate-module (stack-wasm:read-wasm (merge-pathnames (format nil "bank/~a.wasm" name) *out-dir*)))
+       for fields = (mod-fields m)
+       for folded = (coerce (folded-functions m) 'vector)
+       for flat = (coerce (remove-if-not (lambda (x) (eq (first x) 'func)) fields) 'vector)
+       do (loop for (kind id target) in fields when (and (eq kind 'export) (eq (car target) 'func)) do
+         (let* ((index (second target)) (f (aref folded index)) (ff (aref flat index))
+                (params (head-type f 'param)) (results (head-type f 'result))
+                (src (list name id (first results))))
+           (unless (or (direct-calls ff) (state-ops ff))
+             (push src (gethash (cddr ff) *bank-whole*)))
+           (when (and (= 1 (length results)) (not (head-type f 'local))
+                      (= (length f) (+ 4 (length params))))
+             (multiple-value-bind (key vars) (arithmetic-tree (car (last f)) params)
+               (when (and key (equal vars (loop for i below (length params) collect i)))
+                 (push src (gethash key *bank-index*))))))))
+ (list (hash-table-count *bank-index*) (hash-table-count *bank-whole*)
+       (loop for n in *memory-list* collect (list n (loop for val being the hash-values of *bank-index* count (find n val :key #'car :test #'equal))))))
+
+```

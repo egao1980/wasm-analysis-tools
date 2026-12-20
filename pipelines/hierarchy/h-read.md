@@ -1,0 +1,55 @@
+```lisp
+(defun h-read (id arm)
+ (u-with
+ (let* ((*h-arm* arm) (prefix (1- id))
+        (*out-dir* (merge-pathnames (format nil "linked/~a/" (curve-name id)) *h-home*))
+        (*fields* (mod-fields (stack-wasm:validate-module (stack-wasm:read-wasm (merge-pathnames (format nil "~a.wasm" arm) *out-dir*)))))
+        (*h-current* (make-hash-table :test 'equal))
+        (plans (h-select id prefix))
+        (ranges (apply #'append plans))
+        (ep (remove-duplicates (loop for r in ranges when (eq :expr (third r)) collect (fourth r)) :key #'second :test #'equal :from-end t))
+        (pk (remove-duplicates (loop for r in ranges when (eq :proc (third r)) collect (first (fourth r))) :test #'equal :from-end t))
+        (adapters (remove-if-not (lambda (k) (or (gethash k *u-current*) (gethash k *fx-current*))) pk))
+        (kernels (remove-duplicates (mapcar (lambda (k) (u-code k)) adapters) :test #'equal))
+        (rules (remove-duplicates (loop for k in pk when (gethash k *h-current*) collect (h-lookup k)) :test #'equal))
+        (children (remove-duplicates (loop for r in rules append (h-related r))))
+
+        (fns (fields-of 'func))
+        (base (loop for e in (fields-of 'import) count (eq (first (fourth e)) 'func)))
+        (childbase (- (+ base (length fns)) (length children))) (rbase (- childbase (length rules)))
+        (start (- rbase (length kernels) (length pk))))
+  (declare (ignore ep))
+  (loop for n in children for f in (nthcdr (- childbase base) fns) do (u-check-body f (aref *h-funcs* n)))
+  (loop for r in rules for f in (nthcdr (- rbase base) fns) do (u-check-body f (h-program r children childbase nil)))
+  (loop for k in pk for j from 0 for f in (nthcdr (- start base) fns) for c = (gethash k *h-current*) when c collect
+    (let ((slot (position (h-lookup k) rules :test #'equal)))
+     (u-check-body f (h-adapter k nil (+ rbase slot)))
+     (list (format nil "s~a.h~d.~d" (curve-name id) slot j) k c id))))))
+(defun h-package ()
+ (let* ((*out-dir* *h-home*) (*h-current* (make-hash-table :test 'equal))
+        (items (loop for i from 1 to 12 append (h-read i "online")))
+        (rules (remove-duplicates (loop for item in items collect (first (fifth (third item)))) :test #'equal))
+        (kids (remove-duplicates (loop for r in rules append (h-related r))))
+        (fields nil) (refs nil) (at (+ (length kids) (length rules)))
+        (pre '((import "env" "memory" (memory 1)))))
+   (with-open-file (s (merge-pathnames "exports.tsv" *out-dir*) :direction :output :if-exists :supersede)
+    (p-row s "export" "rule" "children" "types" "results" "writes" "guard" "earlier")
+    (loop for (name k c id) in items for n from 0 for rule = (first (fifth c))
+          for guard = (third (fifth c)) for pos = (position rule rules :test #'equal)
+          for def = (p-def k) do
+       (setf (gethash k *h-current*) c)
+       (p-row s name pos (format nil "~{~d~^,~}" (h-related rule))
+         (format nil "~{~(~a~)~^,~}" (first k)) (second def) (first def) guard
+         (format nil "~{~a~^,~}" (mapcar #'p-provider (h-prior id c))))
+       (push (third def) refs) (push `(export ,name (func ,n)) refs)
+       (push (h-adapter k nil (+ pos (length kids))) fields) (push `(export ,name (func ,at)) fields) (incf at)
+       (when guard
+        (push `(func (param ,@(first k)) (result i32) ,@guard) fields)
+        (push `(export ,(concatenate 'string name "-guard") (func ,at)) fields) (incf at))))
+   (emit-module "compositions"
+     (append pre (loop for n in kids collect (aref *h-funcs* n))
+            (loop for r in rules collect (h-program r kids 0 nil)) (nreverse fields)) nil)
+   (emit-module "reference" (append pre (nreverse refs)) nil)
+   (list (length kids) (length rules) (length items))))
+
+```

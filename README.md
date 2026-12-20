@@ -1,5 +1,38 @@
 # Wasm analysis tools
 
+Extract and compare Wasm routines, infer layouts from memory observations, synthesize adapters and test substitutions. The [pipeline catalog](pipelines/README.md) covers extraction through active synthesis. Data, recorded measurements and runnable [study manifests](https://github.com/egao1980/wasm-executable-memory/tree/main/studies) live in the experiments repository.
+
+## Reuse the analysis primitives
+
+Load `(asdf:load-system "wasm-pair-check/analysis")` for the Common Lisp operations. The following samples describe a length field and a pointer that moves two bytes per element.
+
+```lisp
+(wasm-analysis:fit-layout
+ '((4 (0 4 :n nil) (12 4 :ptr nil))
+   (6 (0 4 :n nil) (16 4 :ptr nil))) 32)
+;; (((0 0 4 :N NIL 0) (4 2 4 :PTR NIL 0)))
+```
+
+Each arm describes stores as (intercept slope width role index stride). A NIL result declines the fit. The check covers lengths zero through the given bound, within 2048 bytes. For trusted modules matching the instrumentation convention, `wasm-analysis:meter-module` takes a wasm-protocol module and returns a validated module that logs scalar accesses to page one in page two. Reserve the second page, use integer loads and stores, and export memory and function f. This instrumentation does not cover general Wasm programs.
+
+Run `node --test study.test.mjs` for a complete example with a tiny scalar Wasm module. For modules without memory effects the probe can use the original bytes directly.
+
+```js
+import {probe, fingerprint, bridge} from './interfaces.mjs';
+import fs from 'node:fs';
+const data = JSON.parse(fs.readFileSync('example.json'));
+const bytes = Buffer.from(data.code.original, 'base64');
+const ports = probe(bytes, {params:['i32'], results:['i32']});
+const fn = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+const fp = fingerprint(fn, ports);
+console.log(ports.mode, fp.sample(3, -1)); // cells [10]
+console.log(bridge(ports, ports, fp, fp)); // identity adapter in WAT
+```
+
+Probe each side separately. For fixed cells, pass the original exports and observed ports to fingerprint. Ambiguous rankings can return no fingerprint. Matching fingerprints only suggest candidates. Check an emitted wrapper against the original before reuse.
+
+## Verify a substitution
+
 Check whether a WebAssembly adapter calling another function preserves the original function's results and memory. The Common Lisp system `wasm-pair-check` reads Wasm with wasm-protocol, executes a bounded instruction subset symbolically and checks the resulting constraints with cl-stack's CDCL and DPLL solvers. The Node harness replays counterexamples in WebAssembly.
 
 ## Example

@@ -5,6 +5,9 @@
  (:system "babel" :version "0.5.0" :index-digest
   "sha256:e163898ebbfdf2a26b9ce63823e0c4312e122ff4ed6e202150760e0ce9534150"
   :registry "https://ghcr.io")
+ (:system "cl-ppcre" :version "2.1.2" :index-digest
+  "sha256:e42e6351e1bae1fd27c83ec90c69d38b89d1b5e8966bbc2926a7930d8ba4d35c"
+  :registry "https://ghcr.io")
  (:system "closer-mop" :version "1.0.0.1" :index-digest
   "sha256:1f7d4d834dfcfb8dd31ab6a40c558fd18769afe1028e00a26562f7a56cedc7a4"
   :registry "https://ghcr.io")
@@ -83,4 +86,4 @@
 ;;; the project files this lock was resolved from
 (:inputs
  (("wasm-pair-check.asd"
-   "sha256:54d46758a3d530f0181fe2530297c1fcf74962f01bdddf0ee71dfaedaeec3de7")))
+   "sha256:c95ae447a0fe4ecb5fff015d6679c523107a45ad697bb1a0f72a465c80e93391")))

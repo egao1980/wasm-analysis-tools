@@ -20,3 +20,13 @@
     (move-page s 65536 0 65536)
     (rove:ok (rove:signals (load-word s 8192) 'error))
     (rove:ok (rove:signals (move-page s 0 65536 32) 'error))))
+
+(rove:deftest layout-inference
+  (let* ((example '((4 (0 4 :n nil) (12 4 :ptr nil))
+                    (6 (0 4 :n nil) (16 4 :ptr nil))))
+         (plan (wasm-analysis:fit-layout example 32)))
+    (rove:ok (equal '(((0 0 4 :n nil 0) (4 2 4 :ptr nil 0))) plan))
+    (rove:ok (null (wasm-analysis:fit-layout (list (first example)) 32)))
+    (rove:ok (null (wasm-analysis:fit-layout example 4096)))
+    (rove:ok (wasm-analysis:meter-module
+              (stack-wasm:read-wat "(module (memory 2 2) (func (param i32) (result i32) local.get 0 i32.load))")))))

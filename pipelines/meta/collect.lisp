@@ -1,0 +1,18 @@
+(in-package :cl-user)
+(defvar *x-data* nil)
+(defun x-collect ()
+ (setf *x-data* nil *x-calls* 0)
+ (with-open-file (s (mx "observations.csv") :direction :output :if-exists :supersede)
+  (write-line "group,opaque,n,calls,offset,width,value,position" s)
+  (loop for dir in '("training" "bank" "stress") do
+   (loop for f in (sort (directory (mx (format nil "~a/*.wasm" dir))) #'string< :key #'namestring)
+     for app = (x-open (namestring f)) for id = (pathname-name f)
+     for log = (loop for n from 4 to 11
+         for before = *x-calls* for cells = (x-observe app n)
+         do (loop for (at w op j) in (or cells '((0 0 :unresolved nil)))
+              do (format s "~a,~a,~d,~d,~d,~d,~(~a~),~a~%" dir id n (- *x-calls* before) at w op (or j "")))
+         collect (cons n cells))
+     do (push (list dir id log) *x-data*))))
+ (setf *x-data* (nreverse *x-data*))
+ (list *x-calls* (length *x-data*)
+  (loop for (dir id log) in *x-data* count (some (lambda (entry) (null (cdr entry))) log))))
