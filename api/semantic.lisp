@@ -1,5 +1,7 @@
-(defpackage #:wasm-analysis.semantic
+(defpackage #:wasm-analysis-tools/semantic
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
   (:export #:*bank-index* #:*bank-whole* #:*curve-home* #:*curve-plans* #:*d* #:*dk* #:*dm*
            #:*fields* #:*history* #:*key-id* #:*known* #:*matches-p* #:*memory-list*
            #:*out-dir* #:*pdefs* #:*proc-code* #:*proc-home* #:*proc-name* #:*proc-plans*
@@ -18,9 +20,9 @@
            #:sx-count #:sx-demo #:sx-export #:sx-instrument #:sx-link #:sx-locate #:sx-name
            #:sx-read #:sx-select #:sx-tap #:sx-type #:tree-size #:with-context #:write-d
            #:write-d-probes))
-(in-package #:wasm-analysis.semantic)
+(in-package #:wasm-analysis-tools/semantic)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fields* nil)
    (*out-dir* *default-pathname-defaults*)
    (*bank-index* (make-hash-table :test 'equal))

@@ -1,12 +1,15 @@
-(defpackage #:wasm-analysis.resize
+(defpackage #:wasm-analysis-tools/resize
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*analysis* #:*closed* #:*engine* #:*fields* #:*functions* #:*labels* #:*out-dir*
            #:*types* #:bind-exports #:call-with-context #:closed-functions #:dependency-graph
            #:direct-calls #:emit-module #:extract-set #:fields-of #:ids-for #:load-artifact
            #:state-ops #:with-context))
-(in-package #:wasm-analysis.resize)
+(in-package #:wasm-analysis-tools/resize)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*engine* nil)
    (*fields* nil)
    (*functions* nil)

@@ -1,5 +1,7 @@
-(defpackage #:wasm-analysis.families
+(defpackage #:wasm-analysis-tools/families
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
   (:export #:*bank-index* #:*bank-whole* #:*curve-home* #:*curve-plans* #:*d* #:*dk* #:*dm*
            #:*fields* #:*fx-affine* #:*fx-current* #:*fx-home* #:*fx-locations* #:*fx-options*
            #:*history* #:*key-id* #:*known* #:*matches-p* #:*memory-list* #:*out-dir*
@@ -21,9 +23,9 @@
            #:sx-count #:sx-demo #:sx-export #:sx-instrument #:sx-link #:sx-locate #:sx-name
            #:sx-read #:sx-select #:sx-tap #:sx-type #:tree-size #:with-context #:write-d
            #:write-d-probes))
-(in-package #:wasm-analysis.families)
+(in-package #:wasm-analysis-tools/families)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fx-home* *default-pathname-defaults*)
    (*fx-options* (make-hash-table :test 'equal))
    (*fx-locations* (make-hash-table))

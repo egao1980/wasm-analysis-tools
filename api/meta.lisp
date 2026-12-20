@@ -1,5 +1,9 @@
-(defpackage #:wasm-analysis.meta
+(defpackage #:wasm-analysis-tools/meta
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:asdf-wasm)
+  (:import-from #:cl-ppcre)
   (:export #:*a-calls* #:*a-queries* #:*mx* #:*variants* #:*x-bg* #:*x-calls* #:*x-data*
            #:*x-linear* #:*x-methods* #:*x-mined* #:*x-plans* #:*x-results* #:*x-shelf*
            #:*x-train* #:*x-used* #:a-best #:a-filter #:a-input #:a-key #:a-original
@@ -11,9 +15,9 @@
            #:x-options #:x-pack #:x-programs #:x-role #:x-run #:x-safe #:x-scale #:x-search
            #:x-seed #:x-series #:x-set #:x-shift #:x-single #:x-tail #:x-try #:xm-best
            #:xm-filter #:xm-solve))
-(in-package #:wasm-analysis.meta)
+(in-package #:wasm-analysis-tools/meta)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ()
   "pipelines/abi/base.lisp"
   "pipelines/meta/meter.lisp"

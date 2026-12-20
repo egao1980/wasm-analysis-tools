@@ -1,5 +1,7 @@
-(defpackage #:wasm-analysis.induction
+(defpackage #:wasm-analysis-tools/induction
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
   (:export #:*bank-index* #:*bank-whole* #:*curve-home* #:*curve-plans* #:*d* #:*dk* #:*dm*
            #:*fields* #:*fx-affine* #:*fx-current* #:*fx-home* #:*fx-locations* #:*fx-options*
            #:*history* #:*key-id* #:*known* #:*matches-p* #:*memory-list* #:*out-dir*
@@ -28,9 +30,9 @@
            #:u-number #:u-only #:u-package #:u-plus #:u-raw-view #:u-read #:u-select
            #:u-source #:u-totals #:u-train #:u-view #:u-with #:with-context #:write-d
            #:write-d-probes))
-(in-package #:wasm-analysis.induction)
+(in-package #:wasm-analysis-tools/induction)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*u-home* *default-pathname-defaults*)
    (*u-index* (make-hash-table :test 'equal))
    (*u-groups* (make-hash-table :test 'equal))

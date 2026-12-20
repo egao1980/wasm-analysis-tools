@@ -1,5 +1,9 @@
-(defpackage #:wasm-analysis.grammar
+(defpackage #:wasm-analysis-tools/grammar
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:asdf-wasm)
+  (:import-from #:cl-ppcre)
   (:export #:*a-bank* #:*a-calls* #:*a-queries* #:*g-banks* #:*g-base* #:*g-cases*
            #:*g-probes* #:*g-used* #:*mx* #:*variants* #:a-app #:a-arity #:a-bank #:a-best
            #:a-call #:a-emit #:a-filter #:a-hyp #:a-input #:a-key #:a-original #:a-perm
@@ -10,9 +14,9 @@
            #:g-put #:g-relative #:g-run #:g-runs #:g-search #:g-solve #:g-tag #:g-test
            #:g-type #:g-u #:m-lines #:m-load-assets #:m-observe #:m-probe #:m-shuffle #:mf
            #:mx #:with-context))
-(in-package #:wasm-analysis.grammar)
+(in-package #:wasm-analysis-tools/grammar)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ()
   "pipelines/abi/base.lisp"
   "pipelines/abi/discovery.lisp"

@@ -25,7 +25,7 @@
  (length *x-data*))
 
 (defun x-fit (log &optional (max-period 4))
-  (wasm-analysis:fit-layout log *c-high* :max-period max-period))
+  (wasm-analysis-tools/analysis:fit-layout log *c-high* :max-period max-period))
 (defvar *x-plans* nil)
 (defvar *x-results* nil)
 (defun x-id (plan)

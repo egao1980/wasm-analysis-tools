@@ -1,10 +1,13 @@
-(defpackage #:wasm-analysis.extraction
+(defpackage #:wasm-analysis-tools/extraction
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*example* #:call-with-context #:common-helpers #:helper-graph #:reload-example
            #:with-context))
-(in-package #:wasm-analysis.extraction)
+(in-package #:wasm-analysis-tools/extraction)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*example* *default-pathname-defaults*))
   "pipelines/extraction/reload-example.lisp")
 

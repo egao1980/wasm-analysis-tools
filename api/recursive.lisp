@@ -1,5 +1,8 @@
-(defpackage #:wasm-analysis.recursive
+(defpackage #:wasm-analysis-tools/recursive
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*disc-dir* #:*map-home* #:*rounds* #:*rr* #:*seeds* #:call-with-context
            #:disc-access #:disc-address #:disc-body #:disc-build #:disc-caches #:disc-call
            #:disc-choices #:disc-contract #:disc-cost #:disc-emit-pass #:disc-eval
@@ -16,9 +19,9 @@
            #:rr-job-spec #:rr-link #:rr-name #:rr-packed #:rr-path #:rr-read #:rr-relocate
            #:rr-requests #:rr-round #:rr-row #:rr-seed-bank #:rr-stage-library #:rr-substitute
            #:rr-tasks #:rr-work-requests #:rr-wrapper #:with-context))
-(in-package #:wasm-analysis.recursive)
+(in-package #:wasm-analysis-tools/recursive)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*rr* *default-pathname-defaults*)
    (*rounds* nil)
    (*seeds* nil)

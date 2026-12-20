@@ -1,7 +1,10 @@
-(defpackage #:wasm-analysis
+(defpackage #:wasm-analysis-tools/analysis
+  (:nicknames #:wasm-analysis)
   (:use #:cl)
+  (:import-from #:wasm-protocol)
+  (:import-from #:cl-ppcre)
   (:export #:meter-module #:fit-layout))
-(in-package #:wasm-analysis)
+(in-package #:wasm-analysis-tools/analysis)
 
 ;; The harness reserves the second page above offset 73728. Instrumentation
 ;; records first-page scalar addresses and signed access widths in that log.

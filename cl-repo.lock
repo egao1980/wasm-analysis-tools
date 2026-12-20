@@ -249,6 +249,6 @@
 ;;; the project files this lock was resolved from
 (:inputs
  (("wasm-analysis-tools.asd"
-   "sha256:32386349c4a7e0d1257fa8228dc78ab648dbaa756c99732ebc17f2d7e3da575b")
+   "sha256:915634548d05280a2d3d39b59e2db8418007c4334e4fc1b73d1fa3e8ad17d012")
   ("wasm-pair-check.asd"
-   "sha256:c95ae447a0fe4ecb5fff015d6679c523107a45ad697bb1a0f72a465c80e93391")))
+   "sha256:d147ae0aecd86d14322f953ac42a293aab43c41aa562fb091f649018de099e43")))

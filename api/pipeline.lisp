@@ -1,7 +1,7 @@
-(defpackage #:wasm-pipelines
+(defpackage #:wasm-analysis-tools/pipeline
   (:use #:cl)
   (:export #:define-api))
-(in-package #:wasm-pipelines)
+(in-package #:wasm-analysis-tools/pipeline)
 
 ;; Shared sources are read at compile time in the consuming package. This keeps
 ;; incompatible generations of the same algorithm and their WAT symbols apart.
