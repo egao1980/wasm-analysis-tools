@@ -1,12 +1,15 @@
-(defpackage #:wasm-analysis.match
+(defpackage #:wasm-analysis-tools/match
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*base* #:*common-labels* #:*fields* #:*out-dir* #:*pf* #:body-matches
            #:call-with-context #:candidates #:canon #:closed-indices #:closure #:direct-calls
            #:emit-module #:exposure #:fields-of #:isolate #:match-facts #:pb #:relink #:sig
            #:state-ops #:unary-p #:with-context #:wrapper-of))
-(in-package #:wasm-analysis.match)
+(in-package #:wasm-analysis-tools/match)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fields* nil)
    (*pf* nil)
    (*base* 0)

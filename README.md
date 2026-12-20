@@ -4,11 +4,23 @@ Extract and compare Wasm routines, infer layouts from memory observations, synth
 
 ## Use the Common Lisp APIs
 
+Each analysis has a matching ASDF system and Common Lisp package. For example, load extraction alone in an image configured for this checkout.
+
+```lisp
+(asdf:load-system "wasm-analysis-tools/extraction")
+(wasm-analysis-tools/extraction:common-helpers
+ (stack-wasm:validate-module
+  (stack-wasm:read-wat
+   "(module (func) (func (export \"a\") call 0) (func (export \"b\") call 0))")))
+;; (0)
+```
+
 The [standalone example](standalone.lisp) constructs a five-function Wasm module in memory, finds a shared helper, excludes the function that reads memory and its caller, and specializes an expression. It runs with just the toolkit and Lisp dependencies.
 
 ```sh
 cl-repo run -- sbcl --no-userinit --no-sysinit --script standalone.lisp
 cl-repo test wasm-analysis-tools
+sh check-modules.sh
 ```
 
 ```text
@@ -20,25 +32,28 @@ Specialized value 17
 Load `(asdf:load-system "wasm-analysis-tools")` for extraction through synthesis. Load `(asdf:load-system "wasm-analysis-tools/compiled")` for all 27 packages, including embedding retrieval and ABI discovery. See the [package index](api/README.md) for entry points, state and inputs.
 
 ```lisp
+(asdf:load-system "wasm-analysis-tools/resize")
 (let ((module (stack-wasm:validate-module (stack-wasm:read-wasm #p"input.wasm"))))
-  (values (wasm-analysis.extraction:common-helpers module)
-          (wasm-analysis.resize:closed-functions module)))
+  (values (wasm-analysis-tools/extraction:common-helpers module)
+          (wasm-analysis-tools/resize:closed-functions module)))
 ```
+
+For code written against 0.1, change `wasm-analysis.extraction:common-helpers` to `wasm-analysis-tools/extraction:common-helpers` and use the same prefix change for other study packages. The original instrumentation system `wasm-pair-check/analysis` and nickname `wasm-analysis` remain available.
 
 Use these two functions for simple modules without imports. The first tracks direct calls reachable from multiple exports. The second detects recognized state operations and propagates them along direct calls. Treat the results as candidates. Indirect dispatch, traps and the full set of Wasm effects require further checks.
 
 ## Reuse the analysis primitives
 
-Load `(asdf:load-system "wasm-pair-check/analysis")` for the Common Lisp operations. The following samples describe a length field and a pointer that moves two bytes per element.
+Load `(asdf:load-system "wasm-analysis-tools/analysis")` for the Common Lisp operations. The following samples describe a length field and a pointer that moves two bytes per element.
 
 ```lisp
-(wasm-analysis:fit-layout
+(wasm-analysis-tools/analysis:fit-layout
  '((4 (0 4 :n nil) (12 4 :ptr nil))
    (6 (0 4 :n nil) (16 4 :ptr nil))) 32)
 ;; (((0 0 4 :N NIL 0) (4 2 4 :PTR NIL 0)))
 ```
 
-Each arm describes stores as (intercept slope width role index stride). A NIL result declines the fit. The check covers lengths zero through the given bound, within 2048 bytes. For trusted modules matching the instrumentation convention, `wasm-analysis:meter-module` takes a wasm-protocol module and returns a validated module that logs scalar accesses to page one in page two. Reserve the second page, use integer loads and stores, and export memory and function f. This instrumentation does not cover general Wasm programs.
+Each arm describes stores as (intercept slope width role index stride). A NIL result declines the fit. The check covers lengths zero through the given bound, within 2048 bytes. For trusted modules matching the instrumentation convention, `wasm-analysis-tools/analysis:meter-module` takes a wasm-protocol module and returns a validated module that logs scalar accesses to page one in page two. Reserve the second page, use integer loads and stores, and export memory and function f. This instrumentation does not cover general Wasm programs.
 
 Run `node --test study.test.mjs` for a complete example with a tiny scalar Wasm module. For modules without memory effects the probe can use the original bytes directly.
 

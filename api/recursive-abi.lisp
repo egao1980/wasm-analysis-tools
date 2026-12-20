@@ -1,5 +1,8 @@
-(defpackage #:wasm-analysis.recursive-abi
+(defpackage #:wasm-analysis-tools/recursive-abi
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:asdf-wasm)
   (:export #:*a-bank* #:*a-calls* #:*a-queries* #:*mx* #:*r-budget* #:*r-calls* #:*r-initial*
            #:*r-inputs* #:*r-known* #:*r-methods* #:*r-shelf* #:*r-used* #:*r-wires*
            #:*variants* #:a-app #:a-arity #:a-bank #:a-best #:a-call #:a-emit #:a-filter
@@ -9,9 +12,9 @@
            #:r-fit #:r-grammar #:r-learn #:r-load #:r-order #:r-probe #:r-programs #:r-propose
            #:r-put #:r-run #:r-search #:r-solve #:r-stress #:r-terms #:r-test #:r-widen
            #:r-wire #:with-context #:r-tag))
-(in-package #:wasm-analysis.recursive-abi)
+(in-package #:wasm-analysis-tools/recursive-abi)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ()
   "pipelines/abi/base.lisp"
   "pipelines/abi/discovery.lisp"

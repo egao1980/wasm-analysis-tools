@@ -1,5 +1,8 @@
-(defpackage #:wasm-analysis.cross-domain
+(defpackage #:wasm-analysis-tools/cross-domain
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*copcodes* #:*cx* #:*cx-min* #:*disc-dir* #:*map-home* #:call-with-context
            #:cx-audit #:cx-base #:cx-batch #:cx-bind #:cx-build #:cx-catalog #:cx-closure
            #:cx-code #:cx-controls #:cx-cover #:cx-decode #:cx-defs #:cx-deps #:cx-fn
@@ -16,9 +19,9 @@
            #:dv-division #:dv-max #:dv-min #:dv-minus #:dv-plus #:dv-scale #:map-affine
            #:map-bank #:map-body #:map-bounds #:map-emit #:map-fields #:map-path #:map-read
            #:map-signature #:with-context))
-(in-package #:wasm-analysis.cross-domain)
+(in-package #:wasm-analysis-tools/cross-domain)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*map-home* *default-pathname-defaults*)
    (*disc-dir* *default-pathname-defaults*)
    (*cx* *default-pathname-defaults*)

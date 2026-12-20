@@ -1,13 +1,16 @@
-(defpackage #:wasm-analysis.fragments
+(defpackage #:wasm-analysis-tools/fragments
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*both* #:*chosen* #:*fields* #:*keys* #:*maximal* #:*out-dir* #:*results* #:*ta*
            #:*tb* #:*verified* #:arithmetic-tree #:call-with-context #:collect-blocks
            #:contained #:emit-module #:fields-of #:fkey #:folded-functions #:fragment-fn
            #:fragment-program #:infer-key #:linearize #:make-catalog #:make-shared
            #:operations #:outline #:with-context))
-(in-package #:wasm-analysis.fragments)
+(in-package #:wasm-analysis-tools/fragments)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fields* nil)
    (*out-dir* *default-pathname-defaults*)
    (*ta* nil)

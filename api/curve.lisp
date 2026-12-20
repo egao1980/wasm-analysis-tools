@@ -1,5 +1,8 @@
-(defpackage #:wasm-analysis.curve
+(defpackage #:wasm-analysis-tools/curve
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*bank-index* #:*bank-whole* #:*curve-home* #:*curve-plans* #:*d* #:*dk* #:*dm*
            #:*fields* #:*history* #:*key-id* #:*known* #:*memory-list* #:*out-dir*
            #:*real-fields* #:*step* #:anon-scan #:arithmetic-tree #:blind-features
@@ -10,9 +13,9 @@
            #:keys-of #:known-ref #:linearize #:link-bank #:local-types-of #:mod-fields #:occ
            #:operations #:origins #:raw-site #:stable-expressions #:state-ops #:summarize-keys
            #:tree-size #:with-context #:write-d #:write-d-probes))
-(in-package #:wasm-analysis.curve)
+(in-package #:wasm-analysis-tools/curve)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fields* nil)
    (*out-dir* *default-pathname-defaults*)
    (*bank-index* (make-hash-table :test 'equal))

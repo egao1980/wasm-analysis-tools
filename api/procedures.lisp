@@ -1,5 +1,7 @@
-(defpackage #:wasm-analysis.procedures
+(defpackage #:wasm-analysis-tools/procedures
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
   (:export #:*bank-index* #:*bank-whole* #:*curve-home* #:*curve-plans* #:*d* #:*dk* #:*dm*
            #:*fields* #:*history* #:*key-id* #:*known* #:*matches-p* #:*memory-list*
            #:*out-dir* #:*pdefs* #:*proc-code* #:*proc-home* #:*proc-name* #:*proc-plans*
@@ -14,9 +16,9 @@
            #:p-ranges #:p-row #:p-store #:p-type #:proc-allowed #:proc-module #:proc-normal
            #:proc-op #:proc-scan #:proc-trees #:raw-site #:stable-expressions #:state-ops
            #:summarize-keys #:tree-size #:with-context #:write-d #:write-d-probes))
-(in-package #:wasm-analysis.procedures)
+(in-package #:wasm-analysis-tools/procedures)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fields* nil)
    (*out-dir* *default-pathname-defaults*)
    (*bank-index* (make-hash-table :test 'equal))

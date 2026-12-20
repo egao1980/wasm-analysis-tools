@@ -1,5 +1,8 @@
-(defpackage #:wasm-analysis.incremental
+(defpackage #:wasm-analysis-tools/incremental
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*bank-index* #:*bank-whole* #:*d* #:*d-fns* #:*dm* #:*fields* #:*key-id*
            #:*known* #:*memory-list* #:*out-dir* #:*real-fields* #:anon-scan #:arithmetic-tree
            #:blind-features #:call-with-context #:collect-blocks #:contained #:curated
@@ -8,9 +11,9 @@
            #:key-selection #:keys-of #:known-ref #:linearize #:link-bank #:local-types-of
            #:mod-fields #:occ #:operations #:origins #:raw-site #:stable-expressions
            #:state-ops #:summarize-keys #:tree-size #:with-context #:write-d #:write-d-probes))
-(in-package #:wasm-analysis.incremental)
+(in-package #:wasm-analysis-tools/incremental)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*fields* nil)
    (*out-dir* *default-pathname-defaults*)
    (*bank-index* (make-hash-table :test 'equal))

@@ -1,5 +1,7 @@
-(defpackage #:wasm-analysis.hierarchy
+(defpackage #:wasm-analysis-tools/hierarchy
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
   (:export #:*bank-index* #:*bank-whole* #:*curve-home* #:*curve-plans* #:*d* #:*demo-home*
            #:*dk* #:*dm* #:*fields* #:*fx-affine* #:*fx-current* #:*fx-home* #:*fx-locations*
            #:*fx-options* #:*h-arm* #:*h-cands* #:*h-current* #:*h-fast* #:*h-funcs*
@@ -36,9 +38,9 @@
            #:u-number #:u-only #:u-package #:u-plus #:u-raw-view #:u-read #:u-select
            #:u-source #:u-totals #:u-train #:u-view #:u-with #:with-context #:write-d
            #:write-d-probes))
-(in-package #:wasm-analysis.hierarchy)
+(in-package #:wasm-analysis-tools/hierarchy)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*h-home* *default-pathname-defaults*)
    (*h-lib* (make-hash-table :test 'equal))
    (*h-fast* (make-hash-table :test 'equal))

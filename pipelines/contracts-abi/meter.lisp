@@ -1,6 +1,6 @@
 ;; The observer appends (effective address, signed width) events for scalar
 ;; loads and stores. No opcodes, addresses in the code or tags reach inference.
-(defun c-meter (m) (wasm-analysis:meter-module m))
+(defun c-meter (m) (wasm-analysis-tools/analysis:meter-module m))
 (defun c-prepare ()
  (m-load-assets)
  (loop for dir in '("training" "bank" "stress") sum

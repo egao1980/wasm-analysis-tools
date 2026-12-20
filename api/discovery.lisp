@@ -1,5 +1,8 @@
-(defpackage #:wasm-analysis.discovery
+(defpackage #:wasm-analysis-tools/discovery
   (:use #:cl)
+  (:import-from #:wasm-analysis-tools/pipeline #:define-api)
+  (:import-from #:wasm-backend-lisp)
+  (:import-from #:logic-backend-datalog)
   (:export #:*disc-dir* #:*map-home* #:call-with-context #:disc-access #:disc-address
            #:disc-body #:disc-build #:disc-caches #:disc-call #:disc-choices #:disc-contract
            #:disc-cost #:disc-emit-pass #:disc-eval #:disc-experiment #:disc-guard #:disc-ids
@@ -11,9 +14,9 @@
            #:dv-min #:dv-minus #:dv-plus #:dv-scale #:map-affine #:map-bank #:map-body
            #:map-bounds #:map-emit #:map-fields #:map-path #:map-read #:map-signature
            #:with-context))
-(in-package #:wasm-analysis.discovery)
+(in-package #:wasm-analysis-tools/discovery)
 
-(wasm-pipelines:define-api call-with-context with-context
+(define-api call-with-context with-context
   ((*map-home* *default-pathname-defaults*)
    (*disc-dir* *default-pathname-defaults*))
   "pipelines/discovery/map-path.lisp"
