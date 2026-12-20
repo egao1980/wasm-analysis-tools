@@ -1,0 +1,4 @@
+((:EQUIVALENT 1) (:DIFFERENT 1))
+1 certificates checked from disk
+original-good verified
+original-bad ARG/0/0/90001 return 90008 90009

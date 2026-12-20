@@ -1,0 +1,41 @@
+{
+  "abi": {
+    "original": {
+      "params": [
+        "i32"
+      ],
+      "reverse": false,
+      "roots": {},
+      "edges": []
+    },
+    "good": {
+      "params": [
+        "i32"
+      ],
+      "reverse": false,
+      "roots": {
+        "0": 48
+      },
+      "edges": []
+    },
+    "bad": {
+      "params": [
+        "i32"
+      ],
+      "reverse": false,
+      "roots": {
+        "0": 48
+      },
+      "edges": []
+    }
+  },
+  "code": {
+    "original": "AGFzbQEAAAABBgFgAX8BfwMCAQAFBAEBAgIHDgIGbWVtb3J5AgABZgAACgkBBwAgAEEHags=",
+    "good": "AGFzbQEAAAABBQFgAX8AAwIBAAUEAQECAgcOAgZtZW1vcnkCAAFmAAAKEQEPACAAIAAoAgBBB2o2AgAL",
+    "bad": "AGFzbQEAAAABBQFgAX8AAwIBAAUEAQECAgcOAgZtZW1vcnkCAAFmAAAKHAEaACAAIAAoAgBBB2ogACgCAEGRvwVGczYCAAs="
+  },
+  "bridges": {
+    "original-good": "AGFzbQEAAAABCgJgAX8AYAF/AX8CGgIEd2lyZQZtZW1vcnkCAQICBHdpcmUBZgAAAwIBAQcHAQNydW4AAQo9ATsAQYCABEEAQYCABPwKAABBMCAANgIAQTAQAEEwKAIAQQBBgIAEQYCABPwKAABBgIAEQQBBgIAE/AsACw==",
+    "original-bad": "AGFzbQEAAAABCgJgAX8AYAF/AX8CGgIEd2lyZQZtZW1vcnkCAQICBHdpcmUBZgAAAwIBAQcHAQNydW4AAQo9ATsAQYCABEEAQYCABPwKAABBMCAANgIAQTAQAEEwKAIAQQBBgIAEQYCABPwKAABBgIAEQQBBgIAE/AsACw=="
+  }
+}
