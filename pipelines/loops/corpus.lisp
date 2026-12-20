@@ -1,0 +1,48 @@
+(in-package :cl-user)
+(defvar *mx* (truename "./"))
+(defun mx (path) (merge-pathnames path *mx*))
+(defun m-lines (path) (uiop:read-file-lines (mx path)))
+(defparameter *variants* '("apple0" "apple2" "llvmz" "llvm2" "zigfast" "zigsmall"))
+(defun mf (j) (format nil "p~3,'0d" j))
+(defun m-generate (src)
+ (let ((number 0))
+  (with-open-file (out (mx "build/loops.c") :direction :output :if-exists :supersede)
+   (with-open-file (idx (mx "manifest.csv") :direction :output :if-exists :supersede)
+    (write-line "id,origin,procedure,lines" idx)
+    (write-line "typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef unsigned int uint32_t;" out)
+    (write-line "typedef uint8_t B; typedef uint16_t H; typedef uint32_t U;" out)
+    (labels ((emit (group fn lines code)
+              (format idx "~a,~a,~a,~a~%" (mf number) group fn lines)
+              (format out "int ~a(B *X, B *Y, int N) {~%~a~%}~%" (mf number) code)
+              (incf number))
+             (part (group path lo hi setup ending)
+              (let* ((text (format nil "~{~a~%~}" (subseq (uiop:read-file-lines (merge-pathnames path src)) (1- lo) hi)))
+                     (head (subseq text 0 (position #\( text)))
+                     (name (subseq head (1+ (position #\Space head :from-end t))))
+                     (body (subseq text (1+ (position #\{ text)) (position #\} text :from-end t))))
+                 (emit group name (format nil "~d-~d" lo hi) (format nil "~a~%~a~%~a" setup body ending)))))
+     (loop for (lo hi scale) in '((151 167 4) (169 187 3) (189 209 2) (211 228 2) (230 242 2)
+              (244 252 2) (254 262 2) (264 284 2) (286 298 2) (300 308 2) (310 319 2) (321 331 2))
+           do (part "FFmpeg" "FFmpeg-n7.0.2/libswscale/rgb2rgb.c" lo hi
+                (format nil "const B *src=X; B *dst=Y; int src_size=N*~d;" scale) "return 0;"))
+     (loop for (lo hi) in '((799 808) (810 822) (839 852)) do
+       (part "FFmpeg" "FFmpeg-n7.0.2/libswscale/rgb2rgb_template.c" lo hi
+             "const B *src=X; B *dst=Y,*dst0=Y,*dst1=Y+N; int count=N;" "return 0;"))
+     (loop for (lo hi setup end) in
+       '((295 312 "const B *alpha=X; B *dst=Y; int width=N,height=1,alpha_stride=N,dst_stride=N*4;" "")
+         (314 326 "const B *alpha=X; U *dst=(U*)Y; int width=N,height=1,alpha_stride=N,dst_stride=N;" "return 0;")
+         (328 344 "const B *argb=X; B *alpha=Y; int width=N,height=1,argb_stride=4*N,alpha_stride=N;" "")
+         (346 350 "const U *argb=(U*)X; B *alpha=Y; int size=N;" "return 0;")
+         (355 358 "const B *src=X; int length=N;" "")
+         (360 364 "const B *src=X; int length=N;" ""))
+        do (part "WebP" "libwebp-1.4.0/src/dsp/alpha_processing.c" lo hi setup end))
+     (loop for (lo hi sz) in '((49 55 2) (59 68 4) (72 87 8)) do
+       (part "Redis" "redis-7.2.5/src/endianconv.c" lo hi
+             (format nil "for(int i=0;i<N;i++){ B *p=Y+i*~d;" sz) "} return 0;"))
+     (loop for line in (m-lines "controls.txt") unless (zerop (length line)) do
+       (let ((k (position #\| line))) (emit "control" (subseq line 0 k) "" (subseq line (1+ k)))))
+     (assert (= 60 number))
+     (loop for line in (m-lines "alternatives.txt") unless (zerop (length line)) do
+       (emit "alternative" (mf (- number 60)) "" line))
+     (assert (= 84 number)))))
+  number))

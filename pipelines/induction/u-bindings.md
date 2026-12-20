@@ -1,0 +1,63 @@
+```lisp
+(defun u-bindings (k) (second (gethash k *u-index*)))
+(defun u-bias (x y)
+ (when (and (eq (first x) (first y)) (member (first x) '(i32 i64)) (eql (second x) (second y)))
+  (u-num (first x) (- (third x) (third y)))))
+(defun u-fit (shape prefix)
+ (let* ((examples (remove-if-not (lambda (k) (<= (u-number (u-source k)) prefix)) (gethash shape *u-groups*)))
+        (sources (sort (remove-duplicates (mapcar #'u-source examples) :test #'equal) #'< :key #'u-number))
+        (samples (remove-duplicates (mapcar #'u-bindings examples) :test #'equal)))
+  (when (and (cdr sources) (cdr samples))
+   (let* ((columns (apply #'mapcar #'list samples)) (free nil)
+          (plan (loop for col in columns for j from 0 for v = (first col)
+            for fixed = (and (null (second v)) (every (lambda (z) (equal z v)) col))
+            for binding = (unless fixed
+             (loop for i in free for prev = (nth i columns)
+                   for b = (u-bias v (first prev)) when (and b (every (lambda (x y) (eql b (u-bias x y))) col prev))
+                   return (list :tie i b)))
+            collect (or binding (if fixed (list :fixed (third v)) (progn (push j free) (list :arg (first v))))))))
+    (when free (list shape sources plan (length examples)))))))
+(defun u-const (type) (if (eq type 'i32) 'i32.const 'i64.const))
+(defun u-plus (type) (if (eq type 'i32) 'i32.add 'i64.add))
+(defun u-read (a)
+ (destructuring-bind (type var displacement) a
+  (if var (append (list 'local.get var) (unless (zerop displacement)
+        (list (u-const type) (u-num type displacement) (u-plus type))))
+      (list (u-const type) displacement))))
+(defun u-instantiate (k model)
+ (let* ((args (u-bindings k)) (guard nil) (parameters nil) (checks nil))
+   (loop for a in args for (kind i b) in (third model) for type = (first a) do
+     (when (and (second a) (plusp (third a)))
+       (push (list 'local.get (second a) 'i32.const (- -1 (third a)) 'i32.le_u) guard)
+       (push :nowrap checks))
+     (if (eq kind :arg) (push (u-read a) parameters)
+      (let* ((prev (if (eq kind :fixed) (list type nil i) (nth i args)))
+             (bias (or b 0)) (actual (u-bias a prev)))
+       (if actual (unless (= actual bias) (return-from u-instantiate nil))
+         (progn
+          (push (append (u-read a) (u-read prev)
+                     (unless (zerop bias) (list (u-const type) bias (u-plus type)))
+                     (list (if (eq type 'i32) 'i32.eq 'i64.eq))) guard)
+          (push kind checks))))))
+   (let ((gs (remove-duplicates guard :test #'equal)))
+    (list model (apply #'append (nreverse parameters))
+          (append (apply #'append gs) (make-list (max 0 (1- (length gs))) :initial-element 'i32.and))
+          checks))))
+(defun u-train ()
+ (clrhash *u-fits*) (clrhash *u-bank*)
+ (loop for i from 1 to 12 collect
+  (let ((tried 0) (fits 0) (loops 0) (guarded 0))
+   (loop for k being the hash-keys of *u-index* when (eql i (u-source k)) do
+    (let* ((shape (first (gethash k *u-index*))) (key (list shape (1- i)))
+           (model (or (gethash key *u-bank*) (u-fit shape (1- i)))))
+      (when model
+       (incf tried)
+       (setf (gethash key *u-bank*) model)
+       (let ((fit (u-instantiate k model)))
+        (when fit
+         (setf (gethash k *u-fits*) fit)
+         (incf fits) (when (member 'loop (second k)) (incf loops))
+         (when (third fit) (incf guarded)))))))
+   (list i tried fits loops guarded))))
+
+```
