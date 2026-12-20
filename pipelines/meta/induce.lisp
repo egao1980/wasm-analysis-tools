@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; Normalize field observations into point sets. Infer rank, widths, slopes
 ;; and periodicity from measurements, never from a list of wrapper templates.
 (defun x-series (sample)

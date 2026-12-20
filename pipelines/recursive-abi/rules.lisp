@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defparameter *r-methods* '(:cold :whole :edges :compose :extend))
 (defvar *r-shelf* (make-hash-table :test #'equal))
 (defparameter *r-budget* 2048)

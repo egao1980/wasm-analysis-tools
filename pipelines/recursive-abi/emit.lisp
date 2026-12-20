@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun r-emit (plan directory label)
  (let* ((wat (with-output-to-string (s)
    (flet ((line (fmt &rest args) (apply #'format s fmt args) (terpri s)))

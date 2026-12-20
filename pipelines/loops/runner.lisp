@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun m-replay (&optional backend)
  (ensure-directories-exist (mx "providers/"))
  (ensure-directories-exist (mx "vectors/"))

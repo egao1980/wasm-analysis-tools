@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *a-calls* 0)
 (defvar *a-queries*)
 (defun a-input (k)

@@ -1,5 +1,3 @@
-(in-package :cl-user)
-
 (defvar *we-dir* (truename "./"))
 (defun we-path (s) (merge-pathnames s *we-dir*))
 (defparameter *we-type* "(?:u?int(?:8|16|32|64)_t|(?:unsigned|signed)(?:\\s+(?:char|short|int|long))?|int|short|char|long|_Bool|bool|size_t|ptrdiff_t)")

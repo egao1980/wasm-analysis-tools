@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *r-calls* 0)
 (defvar *r-wires* (make-hash-table :test #'equal))
 (defvar *r-inputs* (map 'vector #'a-input (loop for i below 88 collect i)))

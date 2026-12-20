@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *g-used* (make-hash-table :test #'equal))
 (defun g-eligible (pool method)
   (loop for c in pool for h = (ac-hyp c)
@@ -43,7 +42,6 @@
          (incf audit) (setf h (g-filter q h k))))
      (list first (car h) prior survivors (nreverse asked) audit)))))
 
-(in-package :cl-user)
 (defun a-key ()
  (let ((map (make-hash-table :test #'equal)))
   (dolist (row (cdr (m-lines "key.csv")))

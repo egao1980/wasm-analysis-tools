@@ -3,5 +3,3 @@
 *.asd text eol=lf
 *.sh text eol=lf
 *.ros text eol=lf
-# The replay manifests hash the original literate Lisp snippets byte for byte.
-pipelines/**/*.md -text -whitespace

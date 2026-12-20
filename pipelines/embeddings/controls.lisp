@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun we-histograms ()
  (let* ((words (make-hash-table :test #'equal))
         (keys (remove-duplicates (loop for (_ . rows) in *db* append (map 'list #'fifth rows))))

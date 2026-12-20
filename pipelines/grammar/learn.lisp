@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *g-banks*)
 
 (defvar *g-cases* nil)

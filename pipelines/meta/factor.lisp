@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; Find factoring witnesses C = P followed by a translated Q. Positions
 ;; are affine coordinates. Bindings used once in every training observation
 ;; may migrate to the prefix and then disappear from the suffix.

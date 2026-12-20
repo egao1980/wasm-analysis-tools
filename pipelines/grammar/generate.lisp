@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; Synthetic harness, separate from the solver. Each location is a path of
 ;; argument and successive byte offsets. Terminals may be narrowed.
 (defun g-layout (family seed)

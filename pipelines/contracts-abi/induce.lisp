@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *c-high* 0)
 (defvar *x-data*)
 (defvar *c-metadata* (make-hash-table :test #'equal))

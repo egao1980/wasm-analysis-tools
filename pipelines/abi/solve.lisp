@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun a-filter (q pool k)
  (let ((expected (a-test q k)))
   (assert expected)

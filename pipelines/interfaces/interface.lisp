@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun od-compile (dir)
   (loop for f in (directory (mx (format nil "~a/*.wat" dir)))
         for m = (stack-wasm:read-wat (uiop:read-file-string f))

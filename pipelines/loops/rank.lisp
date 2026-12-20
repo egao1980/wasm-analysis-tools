@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *mtable*)
 (defvar *mvecs*)
 (defvar *mcos*)

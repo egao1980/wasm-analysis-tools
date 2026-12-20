@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun we-other (row)
  (format nil "~d inputs | ~{~a~^ ~}" (third row) (subseq (seventh row) 32 64)))
 (defun we-corpus ()

@@ -1,4 +1,3 @@
-(in-package :cl-user)
 ;; Compile the observed store equations. The backend has no record vocabulary.
 (defun x-emit (plan)
  (let* ((tag (x-id plan))

@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun m-probe (k)
   ;; Sample inputs and initial destination bytes are public. None encodes an ID.
   (let* ((n (nth k '(4 7 12 11 16 8 24 15  6 5 9 13 14 7 20 16  0 1 3 8 17 28 32 19 8)))

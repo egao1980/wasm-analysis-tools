@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defvar *typed* nil)
 (defun we-coerce-arg (type x)
  (let* ((width (cond ((or (search "char" type) (search "8_t" type)) 8)

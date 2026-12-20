@@ -1,4 +1,3 @@
-(in-package :cl-user)
 (defun m-cols (line) (uiop:split-string line :separator '(#\,)))
 (defun m-summary ()
  (let ((swaps (make-hash-table :test #'equal)) (counts (make-hash-table :test #'equal))

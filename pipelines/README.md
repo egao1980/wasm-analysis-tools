@@ -1,6 +1,6 @@
 # Analysis pipeline catalog
 
-These are versioned research components. The same implementation may serve several generations of a study. Earlier Lisp fragments depend on definitions in the same transcript. Load them in the order specified in the study manifest. For independent use start with the [library APIs](../README.md).
+The [Common Lisp packages](../api/README.md) compile these components in their own namespaces. Several versions share a source file when they use the same algorithm. Load the ASDF system to call functions directly. The study runner adds benchmark data and evaluation scripts.
 
 | Task | Component directories |
 |---|---|
@@ -24,7 +24,7 @@ Use a new empty directory for each invocation. The second command assembles a wo
 
 ## Study format, version 1
 
-A JSON manifest gives an id, directories, files, steps and expected outputs. Each file maps a target to a source and its assembled SHA-256. A leading @ selects a path in this repository. Other paths are relative to the manifest. A .in.md source includes literate blocks with `@@include(pipelines/…/name.md)@@`. The toolkit strips the outer fences from each included block. Multiple studies can share a single source or fixture.
+A JSON manifest gives an id, directories, files, steps and expected outputs. Each file maps a target to a source and its SHA-256. A leading @ selects a path in this repository. Other paths are relative to the manifest. Each study stages its API package and the native source files it consumes. Multiple studies can share a single source or fixture.
 
 Steps are argv arrays or objects containing an ordered transcripts array. A transcript uses lisp for the document path, optional limit for the number of Lisp fences, before for preceding commands and after for commands or Lisp forms keyed by one-based block number. Related stages share one fresh SBCL process. The runner checks each expected output was absent at startup and matches its recorded SHA-256 at the end.
 

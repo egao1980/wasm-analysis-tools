@@ -1,5 +1,6 @@
-(in-package :cl-user)
 (defvar *r-used* (make-hash-table :test #'equal))
+(defun r-tag (plan) (format nil "~{~(~a~)~^_~}" (loop for (op k) in plan collect (format nil "~a~d" op k))))
+
 (defun r-filter (q pool k)
  (let ((expected (r-test q k)))
   (assert expected)
@@ -37,7 +38,6 @@
          (incf audit) (setf h (r-filter q h k))))
      (list first (car h) prior survivors (nreverse asked) audit)))))
 
-(in-package :cl-user)
 (defun a-key ()
  (let ((map (make-hash-table :test #'equal)))
   (dolist (row (cdr (m-lines "key.csv")))
