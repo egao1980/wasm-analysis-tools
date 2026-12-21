@@ -27,7 +27,9 @@
 
 (asdf:defsystem "wasm-analysis-tools/compiled"
   :description "All analysis APIs, including retrieval and compiler ABI studies"
-  :depends-on ("wasm-analysis-tools" "asdf-wasm" "cl-ppcre" "rag-protocol"
+  :depends-on ("wasm-analysis-tools" "asdf-wasm" "cl-ppcre" "crypto-protocol"
+               "json-backend-jzon" "wasm-analysis-tools/study" "wasm-analysis-tools/harness"
+               "rag-protocol"
                "llm-protocol-openai" "event-backend-libuv" "http-backend-async"
                "wasm-analysis-tools/embeddings"
                "wasm-analysis-tools/loops"

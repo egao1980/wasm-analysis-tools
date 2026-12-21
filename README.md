@@ -42,6 +42,33 @@ For code written against 0.1, change `wasm-analysis.extraction:common-helpers` t
 
 Use these two functions for simple modules without imports. The first tracks direct calls reachable from multiple exports. The second detects recognized state operations and propagates them along direct calls. Treat the results as candidates. Indirect dispatch, traps and the full set of Wasm effects require further checks.
 
+## Run a study or replay Wasm calls
+
+Load `wasm-analysis-tools/study` for trusted manifest execution. It stages inputs, validates SHA-256 digests through cl-stack, rejects preloaded outputs and checks regenerated files. `replay` accepts a `:dispatch` function of study ID, command argument list and directory. Return true after implementing a step in Lisp. The fallback runs the manifest command, including any remaining JavaScript.
+
+Load `wasm-analysis-tools/harness` to execute Wasm in-process with `wasm-backend-lisp`. This example uses no Node installation.
+
+```lisp
+(asdf:load-system "wasm-analysis-tools/harness")
+(let ((instance (wasm-analysis-tools/harness:load-module
+                 (stack-wasm:read-wat
+                  "(module (func (export \"twice\") (param i32) (result i32)
+                     local.get 0 local.get 0 i32.add))"))))
+  (stack-wasm:invoke instance "twice" '(21)))
+;; (42)
+```
+
+From this directory, with the [experiment repository](https://github.com/egao1980/wasm-executable-memory/tree/main/engines) beside it, use a new destination for each command.
+
+```sh
+cl-repo run -- sbcl --no-userinit --no-sysinit --script study.lisp replay ../wasm-executable-memory/studies /tmp/studies wasm-reuse
+# Given a prepared case tree, these commands need only Common Lisp.
+cl-repo run -- sbcl --no-userinit --no-sysinit --script study.lisp check /tmp/cases /tmp/results.tsv wasm-reuse
+cl-repo run -- sbcl --no-userinit --no-sysinit --script study.lisp bench /tmp/cases /tmp/timed.tsv wasm-reuse
+```
+
+[Recording](capture.mjs) and [reference execution](v8.mjs) use V8. [The Lisp harness](api/harness.lisp) consumes a study directory containing `cases.json` and content-addressed Wasm binaries and memory images. Numeric cells hold the JS spelling, binary32 bits and decimal binary64 bits. It checks all returned values, signed zero, NaN class, traps and full visible memory. A prefix restores private state by replaying earlier calls. The recorder supports numeric functions on closed modules or a single imported memory, with at most one visible memory up to 2 MiB at capture. It does not serialize host callbacks, tables or the entire VM. Use trusted local workloads only. Neither execution path sandboxes the study or limits its run time.
+
 ## Reuse the analysis primitives
 
 Load `(asdf:load-system "wasm-analysis-tools/analysis")` for the Common Lisp operations. The following samples describe a length field and a pointer that moves two bytes per element.
