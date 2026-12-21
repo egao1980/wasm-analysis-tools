@@ -3,7 +3,8 @@
 ;; Run once per module in a clean SBCL process. No prior umbrella load.
 (let* ((name (first (uiop:command-line-arguments)))
        (base "wasm-analysis-tools/")
-       (support (list "wasm-analysis-tools/pipeline" "wasm-analysis-tools/analysis")))
+       (support (list "wasm-analysis-tools/pipeline" "wasm-analysis-tools/analysis"
+                      "wasm-analysis-tools/study" "wasm-analysis-tools/harness")))
   (assert (and name (uiop:string-prefix-p base name)))
   (asdf:load-system name :verbose nil)
   (assert (typep (asdf:find-system name) 'asdf:package-inferred-system))

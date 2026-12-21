@@ -1,0 +1,20 @@
+;;; cl-repo run -- sbcl --no-userinit --no-sysinit --script study.lisp ...
+(require :asdf)
+(asdf:load-system "wasm-analysis-tools/study")
+(asdf:load-system "wasm-analysis-tools/harness")
+(destructuring-bind (mode root destination &rest ids) (uiop:command-line-arguments)
+  (assert ids)
+  (cond ((member mode '("check" "bench") :test #'equal)
+         (with-open-file (out destination :direction :output :if-exists :error)
+           (dolist (id ids)
+             (let ((count (wasm-analysis-tools/harness:run-cases
+                           root id :benchmark (equal mode "bench") :output out)))
+               (finish-output out)
+               (format t "~&PASS ~A ~D calls~%" id count)))))
+        ((member mode '("prepare" "replay") :test #'equal)
+         (dolist (id ids)
+           (funcall (if (equal mode "prepare") #'wasm-analysis-tools/study:prepare
+                        #'wasm-analysis-tools/study:replay)
+                    (wasm-analysis-tools/study:child-path root (concatenate 'string id ".json"))
+                    (wasm-analysis-tools/study:child-path destination id))))
+        (t (error "Expected check, bench, prepare or replay"))))

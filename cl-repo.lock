@@ -11,6 +11,9 @@
  (:system "asdf-wasm" :version "0.1.0" :index-digest
   "sha256:17bbda9663801548942186ba144790792915a024bd78a37e669b6e6b8b19bd41"
   :registry "https://ghcr.io")
+ (:system "asn1-protocol" :version "0.1.1" :index-digest
+  "sha256:8a937da33c20423dc3d0a021d0a46a56f4b9b42e45035804d37317bfc8930314"
+  :registry "https://ghcr.io")
  (:system "atomic-protocol" :version "0.2.0" :index-digest
   "sha256:df226011af9554bd16b8c36f333c4d513fc5e2a4543754c277aecbe743e95872"
   :registry "https://ghcr.io")
@@ -80,6 +83,9 @@
   :registry "https://ghcr.io")
  (:system "concurrency-protocol" :version "0.2.0" :index-digest
   "sha256:97eb1515baad40e0a985783f08dc602bd6d22c1f4bdbc4c35e19ab983060c522"
+  :registry "https://ghcr.io")
+ (:system "crypto-protocol" :version "0.11.0" :index-digest
+  "sha256:09d3869efda1a0678e6cbb47f28f79b92cb8b973dea97ad95e907cb4e128f40d"
   :registry "https://ghcr.io")
  (:system "datetime-protocol" :version "0.9.0" :index-digest
   "sha256:41b31df2d5356f9886db5f1b4df9654b9acf8801ed751c3c53e5d19c5304e7e5"
@@ -249,6 +255,6 @@
 ;;; the project files this lock was resolved from
 (:inputs
  (("wasm-analysis-tools.asd"
-   "sha256:915634548d05280a2d3d39b59e2db8418007c4334e4fc1b73d1fa3e8ad17d012")
+   "sha256:9263362db4943a2c3c37b9bb147f0b101e74542aaaaf03344256e9c82b2573b3")
   ("wasm-pair-check.asd"
    "sha256:d147ae0aecd86d14322f953ac42a293aab43c41aa562fb091f649018de099e43")))

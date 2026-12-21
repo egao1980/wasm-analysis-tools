@@ -16,6 +16,8 @@ The [pipeline helper](pipeline.lisp) supplies the compilation macro. [Analysis](
 
 Run `sh check-modules.sh` from the repository root to load each system in its own SBCL process. For a subset, use `sh check-modules.sh api/extraction.lisp api/abi.lisp`. The checks verify the inferred class, the matching package and the absence of unrelated analysis packages.
 
+[Study](study.lisp) provides manifest preparation, dispatch and verification. [Harness](harness.lisp) depends on study and adds Wasm instantiation, outcome checks and measurement. Both are package-inferred support modules. See the [CLI and examples](../README.md#run-a-study-or-replay-wasm-calls).
+
 ## Calling a package
 
 ```lisp
