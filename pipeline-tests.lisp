@@ -109,3 +109,12 @@
       (rove:ok (= 1 (wasm-analysis-tools/study:verify plan dir)))
       (setf (gethash name outputs) "wrong")
       (rove:ok (rove:signals (wasm-analysis-tools/study:verify plan dir))))))
+
+(rove:deftest missing-numeric-arguments
+  (let ((inst (wasm-analysis-tools/harness:load-module
+               (stack-wasm:read-wat
+                "(module (func (export \"f\") (param i32 f32 f64) (result i32 f32 f64)
+                   local.get 0 local.get 1 local.get 2))")))
+        (row (stack-json:decode
+              "{\"name\":\"f\",\"args\":[],\"result\":[[\"0\"],[\"NaN\",2143289344],[\"NaN\",0,\"9221120237041090560\"]]}")))
+    (rove:ok (zerop (wasm-analysis-tools/harness:check-call inst row)))))
