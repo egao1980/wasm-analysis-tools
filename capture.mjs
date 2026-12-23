@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {isAnyArrayBuffer} from 'node:util/types';
 
 const dir=process.env.WASM_CAPTURE;
 if(dir && process.argv[1]) record(dir,path.basename(process.argv[1]));
@@ -57,16 +58,26 @@ function record(dir,driver){
     Object.defineProperty(instance,'exports',{value:Object.freeze(out)});
     return instance;
   }
+  // Keep a private copy of exactly the bytes V8 reads, even for non-byte views.
+  function copySource(data){
+    if(ArrayBuffer.isView(data))return Buffer.from(new Uint8Array(data.buffer,data.byteOffset,data.byteLength));
+    if(isAnyArrayBuffer(data))return Buffer.from(new Uint8Array(data));
+  }
   W.Module=class extends Module{
-    constructor(data,...rest){super(data,...rest);bytes.set(this,Buffer.from(data))}
+    constructor(data,...rest){
+      const raw=copySource(data);
+      super(data,...rest);
+      bytes.set(this,raw);
+    }
   };
   W.Instance=class extends Instance{
     constructor(mod,imports){super(mod,imports);observe(this,mod,imports)}
   };
   W.instantiate=async function(data,imports,...rest){
+    const raw=copySource(data);
     const res=await instantiate(data,imports,...rest);
     if(data instanceof Module)return observe(res,data,imports);
-    bytes.set(res.module,Buffer.from(data));observe(res.instance,res.module,imports);
+    bytes.set(res.module,raw);observe(res.instance,res.module,imports);
     return res;
   };
 }
