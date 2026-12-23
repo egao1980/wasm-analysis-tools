@@ -20,6 +20,7 @@ The [standalone example](standalone.lisp) constructs a five-function Wasm module
 ```sh
 cl-repo run -- sbcl --no-userinit --no-sysinit --script standalone.lisp
 cl-repo test wasm-analysis-tools
+node --test replay.test.mjs  # capture and replay with V8 and cl-repo's SBCL
 sh check-modules.sh
 ```
 

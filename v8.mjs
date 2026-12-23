@@ -61,31 +61,38 @@ for(const id of ids){
   for(const [i,row] of rows.entries()){
     const {module:m,link,name,before,after,trap,driver}=row;
     if(!modules.has(m))modules.set(m,new WebAssembly.Module(read(m)));
-    const data=before&&read(before),pages=data&&data.length/65536;
-    const maximum=link?Math.max(pages,read(after).length/65536):pages;
+    const data=before&&read(before);
     function attempt(prefix){
-      const shared=link&&new WebAssembly.Memory({initial:pages,maximum});
+      const prior=prefix.map(j=>{
+        assert.ok(j>=0&&j<i&&rows[j].module===m);
+        return rows[j];
+      });
+      let shared;
+      if(link){
+        const chain=[...prior,row];
+        const pages=h=>read(h).length/65536;
+        const initial=pages(chain[0].before);
+        const maximum=Math.max(...chain.flatMap(r=>[pages(r.before),pages(r.after)]));
+        shared=new WebAssembly.Memory({initial,maximum});
+      }
       const exports=new WebAssembly.Instance(modules.get(m),link?{[link.module]:{[link.name]:shared}}:{}).exports;
       const memory=shared||exports[row.memory];
-      function restore(record){
+      function matches(record=row){
         if(record.before){
           const b=read(record.before),delta=b.length/65536-memory.buffer.byteLength/65536;
+          if(delta<0)return false;
           if(delta>0)memory.grow(delta);
           new Uint8Array(memory.buffer).set(b);
         }
+        const actual=outcome(exports[record.name],record.args.map(a=>value(a[0])));
+        const expected=record.trap?'trap':record.result.map(a=>value(a[0]));
+        return isDeepStrictEqual(actual,expected)&&
+          (!record.after||hash(Buffer.from(memory.buffer))===record.after);
       }
-      function matches(){
-        restore(row);
-        return isDeepStrictEqual(outcome(f,args),expected)&&(!after||hash(Buffer.from(memory.buffer))===after);
-      }
-
+      // A prefix is usable only if every intermediate call replayed exactly.
+      if(!prior.every(matches))return {matches:()=>false};
       const f=exports[name],args=row.args.map(a=>value(a[0]));
       const expected=trap?'trap':row.result.map(a=>value(a[0]));
-      for(const j of prefix){
-        const prev=rows[j];
-        restore(prev);
-        outcome(exports[prev.name],prev.args.map(a=>value(a[0])));
-      }
       return {matches,memory,f,args,expected};
     }
     const {matches,memory,f,args,expected}=attempt(row.prefix||[]);
@@ -108,8 +115,14 @@ for(const id of ids){
     if(row.bench){
       let sink;
       const invoke=()=>f(...args);
-      const bytes=memory&&new Uint8Array(memory.buffer);
-      [n,ns,sink]=measure(row.bench==='restore'?()=>{bytes.set(data);return invoke()}:invoke);
+      let bytes=memory&&new Uint8Array(memory.buffer);
+      function restoreAndInvoke(){
+        // Even memory.grow 0 can detach the previous ArrayBuffer.
+        if(bytes.buffer!==memory.buffer)bytes=new Uint8Array(memory.buffer);
+        bytes.set(data);
+        return invoke();
+      }
+      [n,ns,sink]=measure(row.bench==='restore'?restoreAndInvoke:invoke);
       assert.deepEqual(sink===undefined?[]:[sink].flat(),expected);
       if(after)assert.equal(hash(Buffer.from(memory.buffer)),after);
     }

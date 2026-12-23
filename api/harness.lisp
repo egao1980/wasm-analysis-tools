@@ -35,12 +35,19 @@
   (ecase kind
     (:f32 (stack-wasm:make-wasm-float kind (aref cell 1)))
     (:f64 (stack-wasm:make-wasm-float kind (parse-integer (aref cell 2))))
-    ((:i32 :i64)
-     (let* ((text (string-right-trim "n" (aref cell 0)))
-            (width (if (eq kind :i32) 32 64))
-            (raw (if (equal text "-0") 0 (parse-integer text)))
-            (unsigned (ldb (byte width 0) raw)))
-       (if (logbitp (1- width) unsigned) (- unsigned (ash 1 width)) unsigned)))))
+    (:i32
+     ;; JS ToInt32 truncates the Number, then wraps modulo 2^32.
+     ;; Use the recorded binary64 value even for exponential JS spellings.
+     (let* ((number (if (> (length cell) 2)
+                        (stack-wasm:wasm-float-number (literal cell :f64))
+                        ;; Direct CHECK-CALL users can supply just integer text.
+                        (parse-integer (aref cell 0))))
+            (raw (if (numberp number) (truncate number) 0)))
+       (- (mod (+ raw #x80000000) #x100000000) #x80000000)))
+    (:i64
+     (let* ((raw (parse-integer (string-right-trim "n" (aref cell 0))))
+            (unsigned (ldb (byte 64 0) raw)))
+       (if (logbitp 63 unsigned) (- unsigned (ash 1 64)) unsigned)))))
 
 (defun matches (actual cells)
   (and (= (length actual) (length cells))
@@ -60,8 +67,17 @@
          (cells (gethash "args" row))
          (expected (gethash "result" row))
          (trap (gethash "trap" row)))
-    (assert (= (length params) (length cells)))
-    (let ((args (map 'list (lambda (p c) (literal c (stack-wasm:num-type-kind (cdr p)))) params cells)))
+    ;; Missing JS arguments become undefined (NaN for numeric conversion,
+    ;; hence zero for i32). A missing BigInt cannot be passed to i64.
+    (let ((args (loop for param across (coerce params 'vector)
+                      for i from 0
+                      for kind = (stack-wasm:num-type-kind (cdr param))
+                      collect (if (< i (length cells))
+                                  (literal (aref cells i) kind)
+                                  (ecase kind
+                                    (:i32 0)
+                                    (:f32 (stack-wasm:make-wasm-float :f32 #x7fc00000))
+                                    (:f64 (stack-wasm:make-wasm-float :f64 #x7ff8000000000000)))))))
       (when memory
         (let ((delta (- (/ (length before) 65536) (stack-wasm:memory-size memory))))
           (when (plusp delta) (stack-wasm:memory-grow memory delta)))
@@ -110,21 +126,29 @@
                       (before (fetch (gethash "before" row) #'read-bytes))
                       (after (fetch (gethash "after" row) #'read-bytes))
                       (link (gethash "link" row))
-                      (shared (and link (make-memory (/ (length before) 65536)
-                                                     (/ (max (length before) (length after)) 65536))))
+                      (prefix (loop for prior across (gethash "prefix" row #())
+                                    do (assert (< prior index))
+                                    collect (aref rows prior)))
+                      (shared
+                        (when link
+                          (let ((chain (append prefix (list row))))
+                            (flet ((pages (record key)
+                                     (/ (length (fetch (gethash key record) #'read-bytes)) 65536)))
+                              (make-memory (pages (first chain) "before")
+                                           (loop for record in chain
+                                                 maximize (max (pages record "before")
+                                                               (pages record "after"))))))))
                       (imports (when link (list (cons (gethash "module" link)
                                                       (list (cons (gethash "name" link) shared))))))
                       (instance (load-module module :imports imports))
                       (memory (or shared (and before (stack-wasm:instance-export instance (gethash "memory" row))))))
                  (assert (or (null before) memory))
                  ;; Some modules maintain a private stack pointer across calls.
-                 (loop for prior across (gethash "prefix" row #()) do
-                   (assert (< prior index))
-                   (let ((previous (aref rows prior)))
-                     (assert (equal (gethash "module" row) (gethash "module" previous)))
-                     (check-call instance previous :memory memory
-                                                   :before (fetch (gethash "before" previous) #'read-bytes)
-                                                   :after (fetch (gethash "after" previous) #'read-bytes))))
+                 (dolist (previous prefix)
+                   (assert (equal (gethash "module" row) (gethash "module" previous)))
+                   (check-call instance previous :memory memory
+                                                 :before (fetch (gethash "before" previous) #'read-bytes)
+                                                 :after (fetch (gethash "after" previous) #'read-bytes)))
                  (multiple-value-bind (n ns)
                      (check-call instance row :memory memory :before before :after after :benchmark benchmark)
                    (format output "~A~C~D~C~A~C~A~C~A~C~D~C~,2F~%"
